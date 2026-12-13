@@ -1,0 +1,8 @@
+COMO GERAR O .CSO
+1. Crie um repositorio no GitHub e suba todos os arquivos desta pasta (inclusive .github).
+2. Aba Actions > "Build PSP" > Run workflow (ou apenas de push).
+3. Quando terminar, baixe o artefato "jogo-psp": teste2d.cso, teste2d.iso e EBOOT.PBP.
+4. Abra o teste2d.cso no PPSSPP.
+
+Se o CSO nao abrir, use o EBOOT.PBP direto no PPSSPP (funciona sempre).
+Build local: com PSPSDK instalado, rode "make" para gerar o EBOOT.PBP.
