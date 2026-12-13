@@ -1,0 +1,37 @@
+name: Build PSP
+on: [push, workflow_dispatch]
+jobs:
+  eboot:
+    runs-on: ubuntu-latest
+    container: pspdev/pspdev:latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: make
+      - run: mksfoex -d DISC_ID=TEST00001 -d DISC_VERSION=1.00 -d PARENTAL_LEVEL=1 -d PSP_SYSTEM_VER=1.00 -d REGION=32768 -s CATEGORY=UG "Teste 2D" UMD_PARAM.SFO
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build
+          path: |
+            EBOOT.PBP
+            UMD_PARAM.SFO
+  iso-cso:
+    needs: eboot
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: build, path: build }
+      - run: |
+          sudo apt-get update && sudo apt-get install -y genisoimage
+          mkdir -p iso/PSP_GAME/SYSDIR
+          cp build/EBOOT.PBP iso/PSP_GAME/SYSDIR/EBOOT.BIN
+          cp build/UMD_PARAM.SFO iso/PSP_GAME/PARAM.SFO
+          genisoimage -iso-level 4 -xa -V TESTE2D -o teste2d.iso iso
+          python3 tools/iso2cso.py teste2d.iso teste2d.cso
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jogo-psp
+          path: |
+            teste2d.cso
+            teste2d.iso
+            build/EBOOT.PBP
